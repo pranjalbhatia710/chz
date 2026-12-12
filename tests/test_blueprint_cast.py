@@ -66,6 +66,15 @@ def test_castable():
         assert chz.Blueprint(D).apply({"a": Castable("b")}).make()
 
 
+def test_argv_tuple_unpack_does_not_truncate_union_values():
+    @chz.chz
+    class Config:
+        record: tuple[int, *tuple[str, int]] | tuple[int, str, int, str]
+
+    result = chz.Blueprint(Config).make_from_argv(["record=1,base,42,suffix"])
+    assert result.record == (1, "base", 42, "suffix")
+
+
 def test_castable_object_str():
     @chz.chz
     class A:

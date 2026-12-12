@@ -265,7 +265,9 @@ def _cast_unpacked_tuples(
     arg_lengths = [_unpackable_arg_length(arg) for arg in args]
     min_length = sum(arg_length for arg_length, _ in arg_lengths)
 
-    if len(inst_items) < min_length:
+    if len(inst_items) < min_length or (
+        len(inst_items) > min_length and not any(unbounded for _, unbounded in arg_lengths)
+    ):
         raise CastError(
             f"Could not cast {repr(','.join(inst_items))} to {type_repr(tuple[*args])} "
             "because of length mismatch"

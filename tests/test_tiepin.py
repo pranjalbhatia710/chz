@@ -1127,6 +1127,19 @@ def test_try_cast_tuple_unpack():
         _simplistic_try_cast("1,2", tuple[int, *tuple[str, int]])
 
 
+@pytest.mark.parametrize(
+    "typ",
+    [
+        tuple[int, *tuple[str, int]],
+        tuple[int, typing.Unpack[tuple[str, int]]],
+        tuple[int, *tuple[str, *tuple[int]]],
+    ],
+)
+def test_fixed_tuple_unpack_rejects_extra_values(typ):
+    with pytest.raises(CastError, match="length mismatch"):
+        _simplistic_try_cast("1,2,3,4", typ)
+
+
 def test_try_cast_union_overlap():
     assert _simplistic_try_cast("1", str | int) == 1
     assert _simplistic_try_cast("1", int | str) == 1
